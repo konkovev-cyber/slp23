@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useMemo } from "react";
 import { motion } from "framer-motion";
 import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
@@ -7,38 +7,45 @@ import { supabase } from "@/integrations/supabase/client";
 import { localGalleryImages } from "@/components/Gallery";
 import { ArrowRight } from "lucide-react";
 
+type GalleryPreviewItem = {
+  id: string | number;
+  src: string;
+  title: string;
+};
+
+const EMPTY_IMAGES: GalleryPreviewItem[] = [];
+
 export default function GalleryPreview() {
-  const { data: dbImages = [] } = useQuery({
-    queryKey: ["gallery"],
+  const { data: dbImages = EMPTY_IMAGES } = useQuery<GalleryPreviewItem[]>({
+    queryKey: ["gallery-preview"],
     queryFn: async () => {
       const { data, error } = await supabase
-        .from("gallery" as any)
-        .select("*")
+        .from("gallery" as never)
+        .select("id, url, title")
         .order("sort_order", { ascending: true })
         .order("created_at", { ascending: false })
         .limit(4);
-      if (error) return [];
-      return (data ?? []).map((img: any) => ({
+      if (error || !data) return EMPTY_IMAGES;
+      return (data as Array<{ id: string; url: string; title: string | null }>).map((img) => ({
         id: img.id,
         src: img.url,
-        title: img.title
+        title: img.title || "Фото школы",
       }));
     },
-    staleTime: 0
+    staleTime: 60_000,
   });
 
-  const [preview, setPreview] = useState<any[]>([]);
-
-  useEffect(() => {
-    if (dbImages.length > 0 || localGalleryImages.length > 0) {
-      const all = dbImages.length > 0 ? [...dbImages] : [...localGalleryImages.slice(0, 16)];
-      const shuffled = all.sort(() => Math.random() - 0.5).slice(0, 4);
-      setPreview(shuffled);
-    }
+  const preview = useMemo<GalleryPreviewItem[]>(() => {
+    if (dbImages.length > 0) return dbImages.slice(0, 4);
+    return localGalleryImages.slice(0, 4).map((img) => ({
+      id: img.id,
+      src: img.src,
+      title: img.title,
+    }));
   }, [dbImages]);
 
   return (
-    <section className="py-20 bg-muted/20" aria-labelledby="gallery-preview-title">
+    <section id="gallery" className="py-20 bg-muted/20" aria-labelledby="gallery-preview-title">
       <div className="container mx-auto px-4">
         <motion.div
           initial={{ opacity: 0, y: 20 }}

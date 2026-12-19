@@ -39,6 +39,8 @@ const ThemeToggle = () => {
             variant="ghost"
             size="icon"
             onClick={toggleTheme}
+            aria-label={isDark ? "Включить светлую тему" : "Включить тёмную тему"}
+            title={isDark ? "Включить светлую тему" : "Включить тёмную тему"}
             className="rounded-full w-10 h-10 hover:bg-white/10"
         >
             {isDark ? (

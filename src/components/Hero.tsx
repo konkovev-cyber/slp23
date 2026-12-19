@@ -2,9 +2,10 @@ import { useState, useEffect } from "react";
 import { motion, useScroll, useTransform, useMotionValue, useSpring } from "framer-motion";
 import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
-import { ArrowRight, Calendar, GraduationCap, CheckCircle2, Sparkles, BookOpen, Clock, Users2, ChevronDown } from "lucide-react";
+import { ArrowRight, Calendar, GraduationCap, CheckCircle2, Sparkles, BookOpen, Clock, Users2, ChevronDown, Snowflake } from "lucide-react";
 import { AnimatePresence } from "framer-motion";
 import MaxLogo from "@/components/MaxLogo";
+import { useNewYear } from "@/hooks/use-new-year";
 
 const MAX_URL = "https://max.ru/u/f9LHodD0cOKT6ie5z3UjEOeVzc19VegOtnM4T0jP9RThVVqC30DyPA-1NEE";
 
@@ -40,6 +41,7 @@ const FEATURES = [
 
 const Hero = () => {
   const { data } = useContent<HeroContent>("hero");
+  const { isNewYearEnabled } = useNewYear();
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
   const [wordIndex, setWordIndex] = useState(0);
   const { scrollY } = useScroll();
@@ -117,12 +119,12 @@ const Hero = () => {
       <motion.div style={{ y: y1 }} className="absolute inset-0 z-0 overflow-hidden h-[120%] -top-[10%] select-none">
         {/* Mouse-follow parallax: фото мягко уходит за курсором */}
         <motion.div style={{ x: bgX, y: bgY }} className="absolute inset-0">
-          {SLIDER_IMAGES.map((img, idx) => (
+            {SLIDER_IMAGES.map((img, idx) => (
             <motion.div
               key={idx}
               initial={{ opacity: 0 }}
               animate={{
-                opacity: currentImageIndex === idx ? (window.matchMedia('(prefers-color-scheme: dark)').matches ? 0.3 : 0.55) : 0,
+                opacity: currentImageIndex === idx ? 1 : 0,
                 scale: currentImageIndex === idx ? 1.05 : 1.15
               }}
               transition={{ duration: 3, ease: "easeInOut" }}
@@ -130,7 +132,7 @@ const Hero = () => {
             >
               <img
                 src={img}
-                className="w-full h-full object-cover pointer-events-none filter brightness-[0.95] contrast-[1.02]"
+                className="w-full h-full object-cover pointer-events-none filter brightness-[0.95] contrast-[1.02] opacity-[0.55] dark:opacity-30 transition-opacity duration-500"
                 alt=""
                 role="presentation"
                 width="1920"
@@ -162,21 +164,37 @@ const Hero = () => {
             className="flex-1 text-center lg:text-left space-y-8 max-w-3xl"
           >
             {/* Super Premium Badge */}
-            <motion.div
-              initial={{ scale: 0.9, opacity: 0 }}
-              animate={{ scale: 1, opacity: 1 }}
-              transition={{ delay: 0.2, duration: 0.5 }}
-              className="inline-flex items-center gap-2.5 bg-white/60 dark:bg-white/5 backdrop-blur-xl border border-primary/20 dark:border-white/10 px-4.5 py-2 rounded-full shadow-md shadow-black/5"
-            >
-              <span className="relative flex h-2 w-2">
-                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-primary opacity-75"></span>
-                <span className="relative inline-flex rounded-full h-2 w-2 bg-primary"></span>
-              </span>
-              <span className="text-xs font-semibold tracking-wider text-primary dark:text-blue-400">
-                {badgeText}
-              </span>
-              <Sparkles className="w-3.5 h-3.5 text-amber-500 animate-pulse" />
-            </motion.div>
+            <div className="flex flex-wrap items-center justify-center lg:justify-start gap-2.5">
+              <motion.div
+                initial={{ scale: 0.9, opacity: 0 }}
+                animate={{ scale: 1, opacity: 1 }}
+                transition={{ delay: 0.2, duration: 0.5 }}
+                className="inline-flex items-center gap-2.5 bg-white/60 dark:bg-white/5 backdrop-blur-xl border border-primary/20 dark:border-white/10 px-4 py-2 rounded-full shadow-md shadow-black/5"
+              >
+                <span className="relative flex h-2 w-2">
+                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-primary opacity-75"></span>
+                  <span className="relative inline-flex rounded-full h-2 w-2 bg-primary"></span>
+                </span>
+                <span className="text-xs font-semibold tracking-wider text-primary dark:text-blue-400">
+                  {badgeText}
+                </span>
+                <Sparkles className="w-3.5 h-3.5 text-amber-500 animate-pulse" />
+              </motion.div>
+
+              {isNewYearEnabled && (
+                <motion.div
+                  initial={{ scale: 0.9, opacity: 0 }}
+                  animate={{ scale: 1, opacity: 1 }}
+                  transition={{ delay: 0.3, duration: 0.5 }}
+                  className="new-year-decor inline-flex items-center gap-2 bg-gradient-to-r from-amber-500/15 via-sky-500/15 to-emerald-500/15 backdrop-blur-xl border border-amber-400/35 dark:border-sky-400/30 px-4 py-2 rounded-full shadow-md shadow-amber-500/5"
+                >
+                  <Snowflake className="w-3.5 h-3.5 text-sky-500 dark:text-sky-300 animate-pulse" />
+                  <span className="text-xs font-semibold tracking-wider text-foreground">
+                    С наступающим 2027 годом!
+                  </span>
+                </motion.div>
+              )}
+            </div>
 
             {/* Typography Header */}
             <div className="space-y-4">
@@ -277,13 +295,13 @@ const Hero = () => {
 
                 <div className="space-y-3.5">
                   {[
-                    { icon: GraduationCap, label: "Набор на 2026/27 год", detail: "Свободные места в классах" },
-                    { icon: Sparkles, label: "Индивидуальный подход", detail: "Программа под каждого ребенка" }
+                    { icon: GraduationCap, label: "Набор на 2026/27 год", detail: "Свободные места в классах", to: "/contact" },
+                    { icon: Sparkles, label: "Индивидуальный подход", detail: "Программа под каждого ребенка", to: "/programs" }
                   ].map((item, idx) => (
-                    <div key={idx} className="p-3.5 rounded-2xl bg-muted/30 dark:bg-white/5 border border-transparent hover:border-primary/15 dark:hover:border-white/10 hover:bg-white/80 dark:hover:bg-white/10 transition-all duration-300 cursor-pointer flex items-center justify-between group/line shadow-sm">
+                    <Link key={idx} to={item.to} className="p-3.5 rounded-2xl bg-muted/30 dark:bg-white/5 border border-transparent hover:border-primary/15 dark:hover:border-white/10 hover:bg-white/80 dark:hover:bg-white/10 transition-all duration-300 cursor-pointer flex items-center justify-between group/line shadow-sm">
                       <div className="flex items-center gap-3.5">
                         <div className="w-9 h-9 rounded-xl bg-white dark:bg-white/10 flex items-center justify-center shadow-sm border border-black/5 dark:border-transparent">
-                          <item.icon className="w-4.5 h-4.5 text-primary dark:text-blue-400" />
+                          <item.icon className="w-5 h-5 text-primary dark:text-blue-400" />
                         </div>
                         <div>
                           <div className="font-bold text-[13px] text-foreground">{item.label}</div>
@@ -291,12 +309,12 @@ const Hero = () => {
                         </div>
                       </div>
                       <ArrowRight className="w-3.5 h-3.5 text-muted-foreground group-hover/line:text-primary dark:group-hover/line:text-blue-400 transition-transform group-hover/line:translate-x-1" />
-                    </div>
+                    </Link>
                   ))}
                 </div>
 
-                <Link to="/contact">
-                  <Button className="w-full h-13 rounded-2xl bg-foreground text-background hover:bg-primary dark:hover:bg-blue-500 hover:text-white font-bold text-sm transition-all duration-300 shadow-md hover:shadow-primary/25 mt-2">
+                <Link to="/contact" className="block mt-2">
+                  <Button className="w-full h-12 rounded-2xl bg-foreground text-background hover:bg-primary dark:hover:bg-blue-500 hover:text-white font-bold text-sm transition-all duration-300 shadow-md hover:shadow-primary/25">
                     Оставить заявку на экскурсию
                   </Button>
                 </Link>
@@ -311,7 +329,7 @@ const Hero = () => {
               style={{ x: badgeDepthX }}
               className="absolute -top-7 -left-10 p-2.5 rounded-2xl bg-white/90 dark:bg-white/10 backdrop-blur-xl border border-white dark:border-white/10 shadow-xl shadow-black/10 flex flex-col items-center gap-1.5 z-20"
             >
-              <div className="w-7 h-7 rounded-lg bg-green-500/12 dark:bg-green-500/20 flex items-center justify-center">
+              <div className="w-7 h-7 rounded-lg bg-green-500/15 dark:bg-green-500/20 flex items-center justify-center">
                 <CheckCircle2 className="w-3.5 h-3.5 text-green-600 dark:text-green-400" />
               </div>
               <div className="text-center">
@@ -327,7 +345,7 @@ const Hero = () => {
               style={{ x: badgeDepthX }}
               className="absolute -bottom-8 -right-10 p-2.5 rounded-2xl bg-white/90 dark:bg-white/10 backdrop-blur-xl border border-white dark:border-white/10 shadow-xl shadow-black/10 flex flex-col items-center gap-1.5 z-20"
             >
-              <div className="w-7 h-7 rounded-lg bg-amber-500/12 dark:bg-amber-500/20 flex items-center justify-center animate-pulse">
+              <div className="w-7 h-7 rounded-lg bg-amber-500/15 dark:bg-amber-500/20 flex items-center justify-center animate-pulse">
                 <Sparkles className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400" />
               </div>
               <div className="text-center">

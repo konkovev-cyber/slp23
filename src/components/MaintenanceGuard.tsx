@@ -1,4 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
+import { useLocation } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { useIsAdmin } from "@/hooks/use-is-admin";
 import { Construction } from "lucide-react";
@@ -6,7 +7,8 @@ import { useEffect, useState } from "react";
 
 export const MaintenanceGuard = ({ children }: { children: React.ReactNode }) => {
     const [userId, setUserId] = useState<string | null>(null);
-    const isMaintenancePath = !window.location.pathname.startsWith("/admin");
+    const location = useLocation();
+    const isMaintenancePath = !location.pathname.startsWith("/admin");
 
     useEffect(() => {
         supabase.auth.getUser().then(({ data }) => {
@@ -25,7 +27,7 @@ export const MaintenanceGuard = ({ children }: { children: React.ReactNode }) =>
                 .eq("id", "settings")
                 .maybeSingle();
             if (error) throw error;
-            return data?.content as any;
+            return (data?.content as { maintenance_mode?: boolean } | null) ?? null;
         },
     });
 

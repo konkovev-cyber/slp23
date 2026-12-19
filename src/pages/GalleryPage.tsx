@@ -25,7 +25,7 @@ export default function GalleryPage() {
           name="description"
           content="Фотогалерея школы «Личность ПЛЮС»: яркие моменты занятий, мероприятий и школьной жизни."
         />
-        <link rel="canonical" href="/gallery" />
+        <link rel="canonical" href="https://slp23.ru/gallery" />
       </Helmet>
 
       <Navigation />

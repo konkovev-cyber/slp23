@@ -71,7 +71,7 @@ function DocCard({ doc, onPreview }: { doc: DocRow; onPreview: (u: string) => vo
             </div>
             <div className="flex-1 min-w-0">
                 <div className="flex items-start gap-2 flex-wrap">
-                    <h3 className="font-semibold text-sm text-foreground leading-snug" itemprop="docName">{doc.title}</h3>
+                    <h3 className="font-semibold text-sm text-foreground leading-snug" itemProp="docName">{doc.title}</h3>
                     {typeBadge(doc.file_type)}
                 </div>
                 {doc.description && <p className="text-xs text-muted-foreground mt-1 leading-relaxed">{doc.description}</p>}
@@ -97,7 +97,7 @@ function DocCard({ doc, onPreview }: { doc: DocRow; onPreview: (u: string) => vo
                     </Button>
                 )}
                 <Button variant="default" size="sm" className="h-8 gap-1.5 text-xs" asChild>
-                    <a href={doc.file_url} download={doc.file_name} target="_blank" rel="noreferrer" itemprop="docLink">
+                    <a href={doc.file_url} download={doc.file_name} target="_blank" rel="noreferrer" itemProp="docLink">
                         <Download className="w-3.5 h-3.5" /><span className="hidden sm:inline">Скачать</span>
                     </a>
                 </Button>
@@ -352,8 +352,8 @@ function PersonCard({ p, onOpen }: { p: Person; onOpen: (p: Person) => void }) {
 
                 {/* Имя поверх фото */}
                 <div className="absolute bottom-0 left-0 right-0 p-3">
-                    <div className="text-sm font-black text-white leading-tight drop-shadow" itemprop="fio">{p.name}</div>
-                    <div className="text-[10px] font-bold text-white/75 uppercase tracking-wider mt-0.5 truncate" itemprop="post">{p.title}</div>
+                    <div className="text-sm font-black text-white leading-tight drop-shadow" itemProp="fio">{p.name}</div>
+                    <div className="text-[10px] font-bold text-white/75 uppercase tracking-wider mt-0.5 truncate" itemProp="post">{p.title}</div>
                 </div>
 
                 {/* Видео-кнопка */}
@@ -528,7 +528,7 @@ function BasicInfoBlock({ info }: { info: BasicInfoData }) {
     if (!rows.length) return null;
 
     return (
-        <div className="space-y-2 mt-2" itemprop="mainInfo">
+        <div className="space-y-2 mt-2" itemProp="mainInfo">
             {info.description && (
                 <p className="text-sm text-foreground/80 leading-relaxed mb-4 p-4 rounded-xl bg-muted/40 border border-border/40 italic">
                     {info.description}
@@ -541,7 +541,7 @@ function BasicInfoBlock({ info }: { info: BasicInfoData }) {
                             <Icon className="w-3.5 h-3.5 shrink-0 text-primary/60" />
                             <span>{label}</span>
                         </dt>
-                        <dd className="text-sm text-foreground font-medium" {...(itemprop ? { itemprop } : {})}>
+                        <dd className="text-sm text-foreground font-medium" {...(itemprop ? { itemProp: itemprop } : {})}>
                             {label === "Официальный сайт"
                                 ? <a href={value} target="_blank" rel="noreferrer" className="text-primary hover:underline">{value}</a>
                                 : label === "Электронная почта"

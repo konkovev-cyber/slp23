@@ -49,6 +49,7 @@ export default function NewsIndex() {
       <Helmet>
         <title>{title}</title>
         <meta name="description" content={description} />
+        <link rel="canonical" href={canonical} />
       </Helmet>
 
       <Navigation />

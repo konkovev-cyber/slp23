@@ -10,7 +10,7 @@ export default function AboutPage() {
       <Helmet>
         <title>О школе — Личность ПЛЮС</title>
         <meta name="description" content="О школе «Личность ПЛЮС»: миссия, оснащение и руководство." />
-        <link rel="canonical" href="/about" />
+        <link rel="canonical" href="https://slp23.ru/about" />
       </Helmet>
 
       <Navigation />

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { ChevronLeft, ChevronRight, X, ZoomIn } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -89,7 +89,7 @@ const Gallery = () => {
     queryKey: ["gallery"],
     queryFn: async () => {
       const { data, error } = await supabase
-        .from("gallery" as any)
+        .from("gallery" as never)
         .select("*")
         .order("sort_order", { ascending: true })
         .order("created_at", { ascending: false });
@@ -97,8 +97,7 @@ const Gallery = () => {
         console.error("Gallery Fetch Error:", error);
         return [];
       }
-      console.log("DB Gallery Images:", data);
-      return (data ?? []).map((img: any) => ({
+      return ((data ?? []) as Array<{ id: string; url: string; title: string; category: string }>).map((img) => ({
         id: img.id,
         src: img.url,
         title: img.title,
@@ -108,8 +107,6 @@ const Gallery = () => {
   });
 
   const galleryImages = useMemo(() => {
-    // Merge: DB images (dynamic) + initial static local images
-    console.log("Merging Gallery: DB(", dbImages.length, ") + Local(", localGalleryImages.length, ")");
     return [...dbImages, ...localGalleryImages];
   }, [dbImages]);
 
@@ -137,25 +134,31 @@ const Gallery = () => {
     document.body.style.overflow = 'hidden';
   };
 
-  const closeLightbox = () => {
+  const closeLightbox = useCallback(() => {
     setSelectedImage(null);
     document.body.style.overflow = 'unset';
-  };
+  }, []);
 
   const activeIndex = selectedImage ? filteredImages.findIndex((img) => img.id === selectedImage) : -1;
   const currentImage = activeIndex >= 0 ? filteredImages[activeIndex] : undefined;
 
-  const goPrev = () => {
+  const goPrev = useCallback(() => {
     if (!filteredImages.length || activeIndex < 0) return;
     const prev = (activeIndex - 1 + filteredImages.length) % filteredImages.length;
     setSelectedImage(filteredImages[prev].id);
-  };
+  }, [filteredImages, activeIndex]);
 
-  const goNext = () => {
+  const goNext = useCallback(() => {
     if (!filteredImages.length || activeIndex < 0) return;
     const next = (activeIndex + 1) % filteredImages.length;
     setSelectedImage(filteredImages[next].id);
-  };
+  }, [filteredImages, activeIndex]);
+
+  useEffect(() => {
+    return () => {
+      document.body.style.overflow = 'unset';
+    };
+  }, []);
 
   useEffect(() => {
     if (!selectedImage) return;
@@ -166,7 +169,7 @@ const Gallery = () => {
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [selectedImage, filter]);
+  }, [selectedImage, closeLightbox, goPrev, goNext]);
 
   return (
     <section className="py-20 bg-background" id="gallery" aria-label="Галерея фотографий школы">

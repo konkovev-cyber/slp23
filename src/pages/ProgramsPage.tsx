@@ -9,7 +9,7 @@ export default function ProgramsPage() {
       <Helmet>
         <title>Программы — Личность ПЛЮС</title>
         <meta name="description" content="Образовательные программы школы «Личность ПЛЮС»." />
-        <link rel="canonical" href="/programs" />
+        <link rel="canonical" href="https://slp23.ru/programs" />
       </Helmet>
 
       <Navigation />

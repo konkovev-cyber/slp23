@@ -4,16 +4,18 @@ import MaxLogo, { MaxLogoMono } from "@/components/MaxLogo";
 
 const MAX_URL = "https://max.ru/u/f9LHodD0cOKT6ie5z3UjEOeVzc19VegOtnM4T0jP9RThVVqC30DyPA-1NEE";
 import { Link } from "react-router-dom";
-import { Download } from "lucide-react";
+import { Download, Snowflake } from "lucide-react";
 import { Capacitor } from "@capacitor/core";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
+import { useNewYear } from "@/hooks/use-new-year";
 
 const isNative = Capacitor.isNativePlatform();
 
 const Footer = () => {
   // В нативном приложении (APK) не показываем кнопку скачивания
   const showApkDownload = !isNative;
+  const { isNewYearEnabled } = useNewYear();
 
   const { data: visibility = {} } = useQuery({
     queryKey: ["sections-visibility"],
@@ -56,7 +58,7 @@ const Footer = () => {
             <div className="flex space-x-3 pt-2">
               {[
                 { i: MaxLogoMono, l: MAX_URL,                             label: "MAX" },
-                { i: SiVk,        l: "https://vk.com/lichnostplus",       label: "VK"  },
+                { i: SiVk,        l: "https://vk.ru/lichnostplus",        label: "VK"  },
                 { i: SiInstagram, l: "https://www.instagram.com/lichnost_plus_gk/", label: "IG" },
               ].map((Soc, idx) => (
                 <a
@@ -137,9 +139,16 @@ const Footer = () => {
           </div>
         </div>
 
+        {isNewYearEnabled && (
+          <div className="new-year-decor mb-6 flex items-center justify-center gap-2 rounded-2xl border border-sky-400/20 bg-gradient-to-r from-sky-500/5 via-amber-500/5 to-emerald-500/5 px-4 py-3 text-center text-xs font-medium text-muted-foreground">
+            <Snowflake className="w-4 h-4 text-sky-500 shrink-0" aria-hidden="true" />
+            <span>С наступающим Новым 2027 годом! Желаем ярких открытий и успехов!</span>
+          </div>
+        )}
+
         <div className="border-t border-border pt-8 flex flex-col md:flex-row justify-between items-center gap-6">
           <p className="text-muted-foreground text-[10px] font-medium uppercase tracking-widest text-center md:text-left">
-            © 2026 ЧОУ «Личность ПЛЮС». Все права защищены. <br className="md:hidden" />
+            © {new Date().getFullYear()} ЧОУ «Личность ПЛЮС». Все права защищены. <br className="md:hidden" />
             <span className="hidden md:inline"> | </span> ИНН 2368015470 | ОГРН 1212300048179
           </p>
 

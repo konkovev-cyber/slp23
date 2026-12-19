@@ -1,4 +1,5 @@
 import { Helmet } from "react-helmet-async";
+import { Link } from "react-router-dom";
 import Navigation from "@/components/Navigation";
 import Footer from "@/components/Footer";
 import Breadcrumbs from "@/components/Breadcrumbs";
@@ -51,7 +52,7 @@ export default function PrivacyPage() {
                                 <p>
                                     Настоящая Политика конфиденциальности персональных данных (далее — Политика) действует в отношении всей информации,
                                     которую <strong>ЧОУ СОШ «Личность Плюс»</strong> (ИНН 2368015470, КПП 236801001, ОГРН 1212300048179, адрес: 353292, Краснодарский край, г. Горячий Ключ, пер. Школьный, д. 27) может получить о пользователе
-                                    во время использования сайта <a href="/" className="text-primary hover:underline">slp23.ru</a>.
+                                    во время использования сайта <Link to="/" className="text-primary hover:underline">slp23.ru</Link>.
                                 </p>
                                 <p>
                                     Использование сайта означает безоговорочное согласие пользователя с настоящей Политикой и указанными в ней условиями
@@ -144,7 +145,7 @@ export default function PrivacyPage() {
                             <h2 className="text-2xl font-bold text-foreground mb-4 tracking-tight">6. Файлы cookie</h2>
                             <div className="space-y-4 text-sm text-foreground/80 leading-relaxed">
                                 <p>
-                                    Наш сайт использует файлы cookie для улучшения функциональности и анализа посещаемости.
+                                    Наш сайт использует файлы cookie и сервис аналитики «Яндекс.Метрика» для сбора технических данных, улучшения функциональности и анализа посещаемости.
                                     Вы можете отключить cookie в настройках вашего браузера, однако это может ограничить функциональность сайта.
                                 </p>
                             </div>
@@ -155,7 +156,7 @@ export default function PrivacyPage() {
                             <div className="space-y-4 text-sm text-foreground/80 leading-relaxed">
                                 <p>
                                     Мы оставляем за собой право вносить изменения в настоящую Политику. Актуальная версия всегда доступна на этой странице.
-                                    Дата последнего обновления: <strong>29 января 2026 года</strong>.
+                                    Дата последнего обновления: <strong>19 декабря 2026 года</strong>.
                                 </p>
                             </div>
                         </section>
@@ -186,9 +187,9 @@ export default function PrivacyPage() {
                         <div className="mt-12 pt-8 border-t border-border">
                             <p className="text-sm text-muted-foreground text-center">
                                 Если у вас есть вопросы по политике конфиденциальности, пожалуйста,{" "}
-                                <a href="/contact" className="text-primary hover:underline font-semibold">
+                                <Link to="/contact" className="text-primary hover:underline font-semibold">
                                     свяжитесь с нами
-                                </a>.
+                                </Link>.
                             </p>
                         </div>
                     </motion.article>

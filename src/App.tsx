@@ -25,12 +25,12 @@ const ProgramsPage = lazy(() => import("./pages/ProgramsPage"));
 const ClubsPage = lazy(() => import("./pages/ClubsPage"));
 const ClubDetailsPage = lazy(() => import("./pages/ClubDetailsPage"));
 const ContactPage = lazy(() => import("./pages/ContactPage"));
-const AdminTeachers = lazy(() => import("./pages/AdminTeachers"));
 const AdminSvedeniya = lazy(() => import("./pages/AdminSvedeniya"));
 const AdminInstructions = lazy(() => import("./pages/AdminInstructions"));
 const AdminGallery = lazy(() => import("./pages/AdminGallery"));
 const AdminHonor = lazy(() => import("./pages/AdminHonor"));
 const PrivacyPage = lazy(() => import("./pages/PrivacyPage"));
+const ResetPassword = lazy(() => import("./pages/ResetPassword"));
 
 // School pages
 const StudentDiary = lazy(() => import("./pages/school/StudentDiaryPage"));
@@ -61,6 +61,7 @@ import SchoolProtectedRoute from "@/components/school/SchoolProtectedRoute";
 import { MaintenanceGuard } from "@/components/MaintenanceGuard";
 import CookieBanner from "@/components/CookieBanner";
 import VisionPanel from "@/components/VisionPanel";
+import NewYearSnowfall from "@/components/NewYearDecor";
 
 const PageLoader = () => (
   <div className="flex items-center justify-center min-h-screen bg-background">
@@ -79,6 +80,7 @@ const App = () => (
         <Suspense fallback={<PageLoader />}>
           <MaintenanceGuard>
             <VisionPanel />
+            <NewYearSnowfall />
             <Routes>
               <Route path="/" element={<Index />} />
               <Route path="/about" element={<AboutPage />} />
@@ -91,6 +93,7 @@ const App = () => (
               <Route path="/svedeniya" element={<Svedeniya />} />
               <Route path="/contact" element={<ContactPage />} />
               <Route path="/privacy" element={<PrivacyPage />} />
+              <Route path="/reset-password" element={<ResetPassword />} />
               <Route path="/admin" element={<AdminLogin />} />
               <Route
                 path="/admin/dashboard"

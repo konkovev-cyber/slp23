@@ -1,4 +1,5 @@
 import { motion } from "framer-motion";
+import { Link } from "react-router-dom";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { BookOpen, Palette, Calculator, Globe, ChevronRight } from "lucide-react";
@@ -79,8 +80,10 @@ const Programs = () => {
               <p className="text-sm text-muted-foreground mb-8 leading-relaxed font-medium">
                 Поможем подобрать программу, которая максимально раскроет потенциал вашего ребенка.
               </p>
-              <Button className="w-full h-11 rounded-full bg-primary text-white hover:bg-primary/90 font-bold text-sm shadow-sm transition-all shadow-primary/10">
-                Запросить консультацию <ChevronRight className="ml-1.5 w-4 h-4" />
+              <Button asChild className="w-full h-11 rounded-full bg-primary text-white hover:bg-primary/90 font-bold text-sm shadow-sm transition-all shadow-primary/10">
+                <Link to="/contact">
+                  Запросить консультацию <ChevronRight className="ml-1.5 w-4 h-4" />
+                </Link>
               </Button>
             </div>
           </motion.div>

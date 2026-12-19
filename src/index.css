@@ -83,6 +83,9 @@
     --destructive: 0 84.2% 60.2%;
     --destructive-foreground: 210 40% 98%;
 
+    --success: 142.1 76.2% 36.3%;
+    --success-foreground: 355.7 100% 97.3%;
+
     --border: 214.3 31.8% 88%;
     --input: 214.3 31.8% 88%;
     --ring: 221.2 83.2% 53.3%;
@@ -114,6 +117,9 @@
 
     --accent: 263.4 70% 60%;
     --accent-foreground: 210 40% 98%;
+
+    --success: 142.1 70.6% 45.3%;
+    --success-foreground: 144.9 80.4% 10%;
 
     --border: 222 30% 25%;
     --input: 222 30% 25%;
@@ -195,4 +201,44 @@
 
 html {
   scroll-behavior: smooth;
+}
+
+/* Новогоднее оформление: лёгкий снег и мерцание гирлянды */
+@keyframes ny-snowfall {
+  0% {
+    transform: translate3d(0, -10px, 0);
+  }
+  50% {
+    transform: translate3d(18px, 50vh, 0);
+  }
+  100% {
+    transform: translate3d(-12px, 105vh, 0);
+  }
+}
+
+@keyframes ny-garland-twinkle {
+  0%, 100% {
+    opacity: 0.45;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+.ny-snowflake {
+  will-change: transform;
+  animation-name: ny-snowfall;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+}
+
+.ny-bulb {
+  animation: ny-garland-twinkle 2.4s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ny-snowflake,
+  .ny-bulb {
+    animation: none !important;
+  }
 }

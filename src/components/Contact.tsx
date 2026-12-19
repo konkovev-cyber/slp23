@@ -200,7 +200,7 @@ const Contact = () => {
                       aria-describedby={fieldErrors.name ? "contact-c-name-err" : undefined}
                       required
                     />
-                    {fieldErrors.name && <p role="alert" className="text-[10px] font-semibold text-destructive">{fieldErrors.name}</p>}
+                    {fieldErrors.name && <p id="contact-c-name-err" role="alert" className="text-[10px] font-semibold text-destructive">{fieldErrors.name}</p>}
                   </div>
                   <div className="space-y-1.5">
                     <label htmlFor="contact-c-phone" className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground ml-1">Телефон</label>
@@ -220,7 +220,7 @@ const Contact = () => {
                         required
                       />
                     </div>
-                    {fieldErrors.phone && <p role="alert" className="text-[10px] font-semibold text-destructive">{fieldErrors.phone}</p>}
+                    {fieldErrors.phone && <p id="contact-c-phone-err" role="alert" className="text-[10px] font-semibold text-destructive">{fieldErrors.phone}</p>}
                   </div>
                 </div>
 
@@ -242,7 +242,7 @@ const Contact = () => {
                         autoComplete="email"
                       />
                     </div>
-                    {fieldErrors.email && <p role="alert" className="text-[10px] font-semibold text-destructive">{fieldErrors.email}</p>}
+                    {fieldErrors.email && <p id="contact-c-email-err" role="alert" className="text-[10px] font-semibold text-destructive">{fieldErrors.email}</p>}
                   </div>
                   <div className="space-y-1.5">
                     <label htmlFor="contact-c-age" className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground ml-1">Возраст ребенка</label>

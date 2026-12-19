@@ -9,7 +9,10 @@ export default function VisionPanel() {
     const [hideImages, setHideImages] = useState(() => localStorage.getItem("vision-hide-images") === "true");
 
     useEffect(() => {
-        const handleToggle = (e: any) => setIsActive(e.detail);
+        const handleToggle = (e: Event) => {
+            const detail = (e as CustomEvent<boolean>).detail;
+            setIsActive(Boolean(detail));
+        };
         window.addEventListener("toggle-vision", handleToggle);
         return () => window.removeEventListener("toggle-vision", handleToggle);
     }, []);
@@ -55,6 +58,7 @@ export default function VisionPanel() {
                 .vision-active svg, .vision-active svg * { fill: currentColor !important; stroke: currentColor !important; }
                 .vision-active button { border: 2px solid currentColor !important; }
                 .vision-active .glass-card { background: transparent !important; border: 2px solid currentColor !important; backdrop-filter: none !important; }
+                .vision-active .new-year-decor { display: none !important; }
             ` }} />
 
             <div className="container mx-auto flex flex-wrap items-center justify-between gap-4">

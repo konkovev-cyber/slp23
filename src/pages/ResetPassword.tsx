@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Helmet } from "react-helmet-async";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -9,6 +9,7 @@ import { Label } from "@/components/ui/label";
 
 export default function ResetPassword() {
     const navigate = useNavigate();
+    const [searchParams] = useSearchParams();
     const [email, setEmail] = useState("");
     const [newPassword, setNewPassword] = useState("");
     const [message, setMessage] = useState("");
@@ -26,8 +27,8 @@ export default function ResetPassword() {
             });
             if (error) throw error;
             setMessage("Ссылка для сброса пароля отправлена на email!");
-        } catch (err: any) {
-            setMessage("Ошибка: " + (err?.message ?? "Unknown error"));
+        } catch (err: unknown) {
+            setMessage("Ошибка: " + (err instanceof Error ? err.message : "Unknown error"));
         } finally {
             setIsLoading(false);
         }
@@ -40,17 +41,15 @@ export default function ResetPassword() {
             const { error } = await supabase.auth.updateUser({ password: newPassword });
             if (error) throw error;
             setMessage("Пароль успешно обновлён! Теперь войдите.");
-            setTimeout(() => navigate("/admin/login"), 2000);
-        } catch (err: any) {
-            setMessage("Ошибка: " + (err?.message ?? "Unknown error"));
+            setTimeout(() => navigate("/admin"), 2000);
+        } catch (err: unknown) {
+            setMessage("Ошибка: " + (err instanceof Error ? err.message : "Unknown error"));
         } finally {
             setIsLoading(false);
         }
     };
 
-    // Проверяем URL параметр для режима обновления
-    const urlParams = new URLSearchParams(window.location.search);
-    const type = urlParams.get("type");
+    const type = searchParams.get("type");
 
     return (
         <div className="min-h-screen bg-background flex items-center justify-center px-4">
@@ -106,7 +105,7 @@ export default function ResetPassword() {
                     type="button"
                     variant="ghost"
                     className="w-full mt-4"
-                    onClick={() => navigate("/admin/login")}
+                    onClick={() => navigate("/admin")}
                 >
                     Назад ко входу
                 </Button>

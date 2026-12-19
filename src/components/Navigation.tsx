@@ -1,6 +1,6 @@
 import { useState, useEffect, useMemo } from "react";
-import { Link, useLocation, useNavigate } from "react-router-dom";
-import { Menu, X, ChevronDown, Eye } from "lucide-react";
+import { Link, useLocation } from "react-router-dom";
+import { Menu, X, ChevronDown, Eye, Snowflake } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { motion, AnimatePresence } from "framer-motion";
 import {
@@ -11,7 +11,8 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { cn } from "@/lib/utils";
 import ThemeToggle from "./ThemeToggle";
-import { useAuth } from "@/hooks/use-auth";
+import { useNewYear } from "@/hooks/use-new-year";
+import { NewYearGarland, SantaHatBadge } from "./NewYearDecor";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 
@@ -21,9 +22,8 @@ const Navigation = () => {
   const [isSchoolMenuOpen, setIsSchoolMenuOpen] = useState(false);
   const [isSvedeniyaMenuOpen, setIsSvedeniyaMenuOpen] = useState(false);
   const location = useLocation();
-  const navigate = useNavigate();
-  const { userId, isLoading } = useAuth();
   const isHome = location.pathname === "/";
+  const { isNewYearEnabled, toggleNewYear } = useNewYear();
 
   useEffect(() => {
     const handleScroll = () => {
@@ -73,15 +73,9 @@ const Navigation = () => {
 
   const navLinkClass = "text-[11px] font-bold uppercase tracking-widest text-foreground/80 hover:text-primary px-4 h-10 flex items-center transition-all hover:bg-transparent focus:bg-transparent data-[state=open]:text-primary cursor-pointer outline-none";
 
-  const diaryLabel = isLoading ? "Загружаем…" : userId ? "Открыть дневник" : "Войти в дневник";
-
-  const handleDiaryClick = () => {
-    navigate(userId ? "/school/diary" : "/school/login");
-    setIsOpen(false);
-  };
-
   const enableVisionMode = () => {
     window.dispatchEvent(new CustomEvent("toggle-vision", { detail: true }));
+    setIsOpen(false);
   };
 
   return (
@@ -97,12 +91,13 @@ const Navigation = () => {
         <div className="flex items-center justify-between">
 
           <Link to="/" className="flex items-center space-x-3 group outline-none">
-            <div className="w-10 h-10 overflow-hidden transform group-hover:scale-105 transition-transform">
+            <div className="relative w-10 h-10 transform group-hover:scale-105 transition-transform">
               <img
                 src="/logo.png"
                 alt="Личность ПЛЮС"
                 className="w-full h-full object-contain dark:drop-shadow-[0_0_8px_rgba(255,255,255,0.5)]"
               />
+              {isNewYearEnabled && <SantaHatBadge />}
             </div>
             <div className="hidden sm:block">
               <div className="font-bold text-base text-foreground tracking-tight leading-none uppercase">Личность ПЛЮС</div>
@@ -170,15 +165,35 @@ const Navigation = () => {
             <Button
               variant="ghost"
               size="icon"
+              onClick={toggleNewYear}
+              className={cn(
+                "rounded-full w-10 h-10 transition-colors",
+                isNewYearEnabled
+                  ? "text-sky-500 bg-sky-500/10 hover:bg-sky-500/20"
+                  : "text-foreground/60 hover:bg-white/10"
+              )}
+              aria-label={isNewYearEnabled ? "Выключить новогоднее оформление" : "Включить новогоднее оформление"}
+              title={isNewYearEnabled ? "Выключить новогоднее оформление" : "Включить новогоднее оформление"}
+            >
+              <Snowflake className="w-4 h-4" />
+            </Button>
+            <Button
+              variant="ghost"
+              size="icon"
               onClick={enableVisionMode}
               className="rounded-full w-10 h-10 hover:bg-white/10 hidden md:flex"
               title="Версия для слабовидящих"
+              aria-label="Версия для слабовидящих"
             >
               <Eye className="w-5 h-5 text-foreground/70" />
             </Button>
             <ThemeToggle />
             <Button asChild className="rounded-full font-bold h-9 px-5 text-sm shadow-sm transition-all hidden sm:flex bg-primary hover:bg-primary/90 text-white">
-              <a href={isHome ? "#contacts" : "/#contacts"}>Записаться</a>
+              {isHome ? (
+                <a href="#contacts">Записаться</a>
+              ) : (
+                <Link to="/#contacts">Записаться</Link>
+              )}
             </Button>
             <button
               onClick={() => setIsOpen(!isOpen)}
@@ -192,13 +207,15 @@ const Navigation = () => {
         </div>
       </div>
 
+      {isNewYearEnabled && <NewYearGarland />}
+
       <AnimatePresence>
         {isOpen && (
           <motion.div
             initial={{ opacity: 0, y: -10 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -10 }}
-            className="lg:hidden fixed inset-0 z-40 bg-background/98 backdrop-blur-3xl overflow-y-auto"
+            className="lg:hidden fixed inset-0 z-40 bg-background/95 backdrop-blur-3xl overflow-y-auto"
           >
             <div className="flex flex-col space-y-6 max-w-sm mx-auto p-6 pt-24 pb-8">
               <Link
@@ -299,7 +316,11 @@ const Navigation = () => {
 
               <div className="pt-6 border-t border-border">
                 <Button asChild size="lg" className="w-full rounded-full h-14 text-base font-bold shadow-lg active:scale-95 transition-transform bg-primary hover:bg-primary/90 text-white">
-                  <a href={isHome ? "#contacts" : "/#contacts"} onClick={() => setIsOpen(false)}>Подать заявку</a>
+                  {isHome ? (
+                    <a href="#contacts" onClick={() => setIsOpen(false)}>Подать заявку</a>
+                  ) : (
+                    <Link to="/#contacts" onClick={() => setIsOpen(false)}>Подать заявку</Link>
+                  )}
                 </Button>
               </div>
             </div>

@@ -9,7 +9,7 @@ export default function ClubsPage() {
       <Helmet>
         <title>Кружки и секции — Личность ПЛЮС</title>
         <meta name="description" content="Кружки и секции школы «Личность ПЛЮС»: творчество, технологии, наука и спорт." />
-        <link rel="canonical" href="/clubs" />
+        <link rel="canonical" href="https://slp23.ru/clubs" />
       </Helmet>
 
       <Navigation />

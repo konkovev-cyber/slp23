@@ -29,6 +29,7 @@ const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 /** Маска телефона: +7 (XXX) XXX-XX-XX, 8 и 7 нормализуются */
 export function formatPhone(raw: string): string {
   let d = raw.replace(/\D/g, "");
+  if (!d) return "";
   if (d.startsWith("8")) d = "7" + d.slice(1);
   if (!d.startsWith("7")) d = "7" + d;
   d = d.slice(0, 11);
