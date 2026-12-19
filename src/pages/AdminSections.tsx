@@ -7,7 +7,8 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { format } from "date-fns";
 import { ru } from "date-fns/locale";
-import { Plus, Trash2, Settings, Construction } from "lucide-react";
+import { Plus, Trash2, Settings, Construction, Snowflake } from "lucide-react";
+import type { SeasonalThemeSetting } from "@/hooks/use-new-year";
 import { useToast } from "@/hooks/use-toast";
 import {
   Dialog,
@@ -27,7 +28,10 @@ type Row = {
   section_name: string;
   is_visible: boolean;
   updated_at: string;
-  content: any;
+  content: {
+    maintenance_mode?: boolean;
+    seasonal_theme?: SeasonalThemeSetting;
+  } | null;
 };
 
 export default function AdminSections() {
@@ -63,12 +67,13 @@ export default function AdminSections() {
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ["admin_sections"] });
       qc.invalidateQueries({ queryKey: ["site_content"] });
+      qc.invalidateQueries({ queryKey: ["site_content_all"] });
       setIsOpen(false);
       setNewSectionId("");
       setNewSectionName("");
       toast({ title: "Секция создана" });
     },
-    onError: (e: any) => {
+    onError: (e: Error) => {
       toast({ title: "Ошибка", description: e.message, variant: "destructive" });
     },
   });
@@ -81,9 +86,10 @@ export default function AdminSections() {
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ["admin_sections"] });
       qc.invalidateQueries({ queryKey: ["site_content"] });
+      qc.invalidateQueries({ queryKey: ["site_content_all"] });
       toast({ title: "Секция удалена" });
     },
-    onError: (e: any) => {
+    onError: (e: Error) => {
       toast({ title: "Ошибка", description: e.message, variant: "destructive" });
     },
   });
@@ -96,11 +102,13 @@ export default function AdminSections() {
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ["admin_sections"] });
       qc.invalidateQueries({ queryKey: ["site_content"] });
+      qc.invalidateQueries({ queryKey: ["site_content_all"] });
     },
   });
 
   const settingsSection = sections.find(s => s.id === 'settings');
   const isMaintenanceMode = settingsSection?.content?.maintenance_mode ?? false;
+  const seasonalTheme: SeasonalThemeSetting = settingsSection?.content?.seasonal_theme ?? "auto";
 
   const toggleMaintenanceMutation = useMutation({
     mutationFn: async (enabled: boolean) => {
@@ -119,7 +127,33 @@ export default function AdminSections() {
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ["admin_sections"] });
       qc.invalidateQueries({ queryKey: ["site_content"] });
+      qc.invalidateQueries({ queryKey: ["site_content_all"] });
       toast({ title: "Настройки сохранены" });
+    },
+  });
+
+  const updateSeasonalThemeMutation = useMutation({
+    mutationFn: async (theme: SeasonalThemeSetting) => {
+      const { data: existing } = await supabase.from("site_content").select("*").eq("id", "settings").maybeSingle();
+
+      const content = existing ? { ...((existing.content as object) || {}), seasonal_theme: theme } : { seasonal_theme: theme };
+
+      const { error } = await supabase.from("site_content").upsert({
+        id: "settings",
+        section_name: "Настройки сайта",
+        is_visible: true,
+        content
+      });
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ["admin_sections"] });
+      qc.invalidateQueries({ queryKey: ["site_content"] });
+      qc.invalidateQueries({ queryKey: ["site_content_all"] });
+      toast({ title: "Сезонное оформление обновлено" });
+    },
+    onError: (e: Error) => {
+      toast({ title: "Ошибка", description: e.message, variant: "destructive" });
     },
   });
 
@@ -192,6 +226,43 @@ export default function AdminSections() {
             onCheckedChange={(val) => toggleMaintenanceMutation.mutate(val)}
             disabled={toggleMaintenanceMutation.isPending}
           />
+        </div>
+      </Card>
+
+      <Card className="p-5 border-sky-500/30 bg-sky-500/5">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="flex items-center gap-3">
+            <div className="p-2 bg-sky-500/15 rounded-lg">
+              <Snowflake className="h-5 w-5 text-sky-600 dark:text-sky-400" />
+            </div>
+            <div>
+              <div className="font-bold text-foreground">Сезонное оформление сайта</div>
+              <div className="text-xs text-muted-foreground">
+                Глобальное управление новогодним снегом, гирляндой и праздничными бейджами.
+              </div>
+            </div>
+          </div>
+          <div className="flex flex-wrap gap-1.5">
+            {(
+              [
+                { id: "auto", label: "Авто (дек–янв)" },
+                { id: "new_year", label: "Новый год (вкл)" },
+                { id: "off", label: "Отключено" },
+              ] as const
+            ).map((opt) => (
+              <Button
+                key={opt.id}
+                type="button"
+                size="sm"
+                variant={seasonalTheme === opt.id ? "default" : "outline"}
+                disabled={updateSeasonalThemeMutation.isPending}
+                onClick={() => updateSeasonalThemeMutation.mutate(opt.id)}
+                className="h-8 text-xs font-semibold"
+              >
+                {opt.label}
+              </Button>
+            ))}
+          </div>
         </div>
       </Card>
 

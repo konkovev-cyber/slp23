@@ -23,7 +23,7 @@ const Navigation = () => {
   const [isSvedeniyaMenuOpen, setIsSvedeniyaMenuOpen] = useState(false);
   const location = useLocation();
   const isHome = location.pathname === "/";
-  const { isNewYearEnabled, toggleNewYear } = useNewYear();
+  const { isNewYearEnabled, isSeasonalAvailable, toggleNewYear } = useNewYear();
 
   useEffect(() => {
     const handleScroll = () => {
@@ -162,21 +162,23 @@ const Navigation = () => {
           </div>
 
           <div className="flex items-center gap-2">
-            <Button
-              variant="ghost"
-              size="icon"
-              onClick={toggleNewYear}
-              className={cn(
-                "rounded-full w-10 h-10 transition-colors",
-                isNewYearEnabled
-                  ? "text-sky-500 bg-sky-500/10 hover:bg-sky-500/20"
-                  : "text-foreground/60 hover:bg-white/10"
-              )}
-              aria-label={isNewYearEnabled ? "Выключить новогоднее оформление" : "Включить новогоднее оформление"}
-              title={isNewYearEnabled ? "Выключить новогоднее оформление" : "Включить новогоднее оформление"}
-            >
-              <Snowflake className="w-4 h-4" />
-            </Button>
+            {isSeasonalAvailable && (
+              <Button
+                variant="ghost"
+                size="icon"
+                onClick={toggleNewYear}
+                className={cn(
+                  "rounded-full w-10 h-10 transition-colors",
+                  isNewYearEnabled
+                    ? "text-sky-500 bg-sky-500/10 hover:bg-sky-500/20"
+                    : "text-foreground/60 hover:bg-white/10"
+                )}
+                aria-label={isNewYearEnabled ? "Выключить новогоднее оформление" : "Включить новогоднее оформление"}
+                title={isNewYearEnabled ? "Выключить новогоднее оформление" : "Включить новогоднее оформление"}
+              >
+                <Snowflake className="w-4 h-4" />
+              </Button>
+            )}
             <Button
               variant="ghost"
               size="icon"

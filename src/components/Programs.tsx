@@ -4,6 +4,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { BookOpen, Palette, Calculator, Globe, ChevronRight } from "lucide-react";
 import programsImage from "@/assets/programs.jpg";
+import ProgramFinder from "@/components/ProgramFinder";
 
 const programs = [
   { icon: BookOpen, title: "Литература", age: "6-10 лет", description: "Развитие навыков чтения и любви к книгам через классику.", color: "text-primary border-primary/20 bg-primary/5" },
@@ -87,6 +88,10 @@ const Programs = () => {
               </Button>
             </div>
           </motion.div>
+        </div>
+
+        <div className="max-w-6xl mx-auto mt-14">
+          <ProgramFinder />
         </div>
       </div>
     </section>

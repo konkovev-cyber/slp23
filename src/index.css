@@ -203,20 +203,8 @@ html {
   scroll-behavior: smooth;
 }
 
-/* Новогоднее оформление: лёгкий снег и мерцание гирлянды */
-@keyframes ny-snowfall {
-  0% {
-    transform: translate3d(0, -10px, 0);
-  }
-  50% {
-    transform: translate3d(18px, 50vh, 0);
-  }
-  100% {
-    transform: translate3d(-12px, 105vh, 0);
-  }
-}
-
-@keyframes ny-garland-twinkle {
+/* Новогоднее оформление: плавное GPU-мерцание гирлянды */
+@keyframes ny-bulb-glow {
   0%, 100% {
     opacity: 0.45;
   }
@@ -225,19 +213,12 @@ html {
   }
 }
 
-.ny-snowflake {
-  will-change: transform;
-  animation-name: ny-snowfall;
-  animation-timing-function: linear;
-  animation-iteration-count: infinite;
-}
-
 .ny-bulb {
-  animation: ny-garland-twinkle 2.4s ease-in-out infinite;
+  will-change: opacity;
+  animation: ny-bulb-glow 2.6s ease-in-out infinite;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .ny-snowflake,
   .ny-bulb {
     animation: none !important;
   }

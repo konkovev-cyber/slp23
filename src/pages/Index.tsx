@@ -2,7 +2,7 @@ import { Suspense, lazy, useEffect } from "react";
 import { useLocation } from "react-router-dom";
 import Navigation from "@/components/Navigation";
 import Hero from "@/components/Hero";
-import { useContent } from "@/hooks/use-content";
+import { useAllContent } from "@/hooks/use-content";
 import { Helmet } from "react-helmet-async";
 
 // Lazy-loaded sections
@@ -27,18 +27,7 @@ const SectionSkeleton = () => (
 
 const Index = () => {
   const location = useLocation();
-  const { data: heroRow, isLoading: isHeroLoading } = useContent("hero");
-  const { data: featuresRow, isLoading: isFeaturesLoading } = useContent("features");
-  const { data: aboutRow, isLoading: isAboutLoading } = useContent("about");
-  const { data: programsRow, isLoading: isProgramsLoading } = useContent("programs");
-  const { data: clubsRow, isLoading: isClubsLoading } = useContent("clubs");
-  const { data: testimonialsRow, isLoading: isTestimonialsLoading } = useContent("testimonials");
-  const { data: newsRow, isLoading: isNewsLoading } = useContent("news");
-  const { data: teachersRow, isLoading: isTeachersLoading } = useContent("teachers");
-  const { data: honorRow, isLoading: isHonorLoading } = useContent("honor");
-  const { data: galleryRow, isLoading: isGalleryLoading } = useContent("gallery");
-  const { data: contactRow, isLoading: isContactLoading } = useContent("contact");
-  const { data: footerRow, isLoading: isFooterLoading } = useContent("footer");
+  const { data: sections, isLoading } = useAllContent();
 
   useEffect(() => {
     const hash = location.hash.replace("#", "");
@@ -69,20 +58,22 @@ const Index = () => {
       clearInterval(interval);
       clearTimeout(timeout);
     };
-  }, [location.hash, isHonorLoading, isAboutLoading, isClubsLoading, isNewsLoading, isTeachersLoading]);
+  }, [location.hash, isLoading]);
 
-  const showFeatures = featuresRow?.is_visible === true;
-  const showAbout = aboutRow?.is_visible === true;
-  const showPrograms = programsRow?.is_visible === true;
-  const showClubs = clubsRow?.is_visible === true;
-  const showTestimonials = testimonialsRow?.is_visible === true;
-  const showNews = newsRow?.is_visible === true;
-  const showTeachers = teachersRow?.is_visible === true;
-  const showHonor = honorRow?.is_visible === true;
-  const showGallery = galleryRow?.is_visible === true;
-  const showContact = contactRow?.is_visible === true;
-  const showFooter = footerRow?.is_visible !== false; // Footer usually stays
-  const showHero = heroRow?.is_visible !== false;
+  const isSectionVisible = (id: string) => sections?.[id]?.is_visible !== false;
+
+  const showFeatures = isSectionVisible("features");
+  const showAbout = isSectionVisible("about");
+  const showPrograms = isSectionVisible("programs");
+  const showClubs = isSectionVisible("clubs");
+  const showTestimonials = isSectionVisible("testimonials");
+  const showNews = isSectionVisible("news");
+  const showTeachers = isSectionVisible("teachers");
+  const showHonor = isSectionVisible("honor");
+  const showGallery = isSectionVisible("gallery");
+  const showContact = isSectionVisible("contact");
+  const showFooter = isSectionVisible("footer");
+  const showHero = isSectionVisible("hero");
 
   return (
     <div className="min-h-screen bg-background transition-colors duration-300">
@@ -136,31 +127,31 @@ const Index = () => {
       </Helmet>
       <Navigation />
       <main id="main-content">
-        {isHeroLoading ? <SectionSkeleton /> : showHero ? <Hero /> : null}
+        {isLoading ? <SectionSkeleton /> : showHero ? <Hero /> : null}
         <Suspense fallback={<SectionSkeleton />}>
-          {isFeaturesLoading ? <SectionSkeleton /> : showFeatures ? <Features /> : null}
-          {isAboutLoading ? <SectionSkeleton /> : showAbout ? <About /> : null}
-          {isProgramsLoading ? (
+          {isLoading ? <SectionSkeleton /> : showFeatures ? <Features /> : null}
+          {isLoading ? <SectionSkeleton /> : showAbout ? <About /> : null}
+          {isLoading ? (
             <SectionSkeleton />
           ) : showPrograms ? (
             <Suspense fallback={<SectionSkeleton />}>
               <Programs />
             </Suspense>
           ) : null}
-          {isClubsLoading ? <SectionSkeleton /> : showClubs ? <Suspense fallback={<SectionSkeleton />}><Clubs /></Suspense> : null}
-          {isTestimonialsLoading ? <SectionSkeleton /> : showTestimonials ? <Suspense fallback={<SectionSkeleton />}><Testimonials /></Suspense> : null}
-          {isNewsLoading ? <SectionSkeleton /> : showNews ? <Suspense fallback={<SectionSkeleton />}><News /></Suspense> : null}
-          {isTeachersLoading ? (
+          {isLoading ? <SectionSkeleton /> : showClubs ? <Suspense fallback={<SectionSkeleton />}><Clubs /></Suspense> : null}
+          {isLoading ? <SectionSkeleton /> : showTestimonials ? <Suspense fallback={<SectionSkeleton />}><Testimonials /></Suspense> : null}
+          {isLoading ? <SectionSkeleton /> : showNews ? <Suspense fallback={<SectionSkeleton />}><News /></Suspense> : null}
+          {isLoading ? (
             <SectionSkeleton />
           ) : showTeachers ? (
             <Suspense fallback={<SectionSkeleton />}>
               <TeachingStaff />
             </Suspense>
           ) : null}
-          {isHonorLoading ? <SectionSkeleton /> : showHonor ? <Suspense fallback={<SectionSkeleton />}><HonorBoard /></Suspense> : null}
-          {isGalleryLoading ? <SectionSkeleton /> : showGallery ? <Suspense fallback={<SectionSkeleton />}><GalleryPreview /></Suspense> : null}
-          {isContactLoading ? <SectionSkeleton /> : showContact ? <Suspense fallback={<SectionSkeleton />}><Contact /></Suspense> : null}
-          {isFooterLoading ? <SectionSkeleton /> : showFooter ? (
+          {isLoading ? <SectionSkeleton /> : showHonor ? <Suspense fallback={<SectionSkeleton />}><HonorBoard /></Suspense> : null}
+          {isLoading ? <SectionSkeleton /> : showGallery ? <Suspense fallback={<SectionSkeleton />}><GalleryPreview /></Suspense> : null}
+          {isLoading ? <SectionSkeleton /> : showContact ? <Suspense fallback={<SectionSkeleton />}><Contact /></Suspense> : null}
+          {isLoading ? <SectionSkeleton /> : showFooter ? (
             <Suspense fallback={<SectionSkeleton />}><Footer /></Suspense>
           ) : null}
           <FloatingActions />

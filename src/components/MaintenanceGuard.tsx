@@ -1,7 +1,7 @@
-import { useQuery } from "@tanstack/react-query";
 import { useLocation } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { useIsAdmin } from "@/hooks/use-is-admin";
+import { useContent } from "@/hooks/use-content";
 import { Construction } from "lucide-react";
 import { useEffect, useState } from "react";
 
@@ -17,21 +17,9 @@ export const MaintenanceGuard = ({ children }: { children: React.ReactNode }) =>
     }, []);
 
     const { isAdmin } = useIsAdmin(userId);
+    const { data: settingsRow } = useContent<{ maintenance_mode?: boolean }>("settings");
 
-    const { data: settings } = useQuery({
-        queryKey: ["site_settings"],
-        queryFn: async () => {
-            const { data, error } = await supabase
-                .from("site_content")
-                .select("content")
-                .eq("id", "settings")
-                .maybeSingle();
-            if (error) throw error;
-            return (data?.content as { maintenance_mode?: boolean } | null) ?? null;
-        },
-    });
-
-    const isMaintenance = settings?.maintenance_mode === true;
+    const isMaintenance = settingsRow?.content?.maintenance_mode === true;
 
     if (isMaintenance && isMaintenancePath && !isAdmin) {
         return (

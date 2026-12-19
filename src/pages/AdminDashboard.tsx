@@ -1,6 +1,8 @@
 import { Helmet } from "react-helmet-async";
+import { useState } from "react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
 import { Link } from "react-router-dom";
 import {
   LayoutDashboard,
@@ -20,18 +22,51 @@ import {
   Calendar,
   MessageSquare
 } from "lucide-react";
-import { useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
+import { useToast } from "@/hooks/use-toast";
+
+type RequestStatus = "new" | "in_progress" | "scheduled" | "archived";
+
+type ContactRequestRow = {
+  id: string;
+  name: string;
+  phone: string;
+  email: string | null;
+  child_age: string | null;
+  message: string | null;
+  status: string;
+  created_at: string;
+};
+
+const REQUEST_STATUS_META: Record<RequestStatus, { label: string; badgeClass: string }> = {
+  new: { label: "Новая", badgeClass: "bg-blue-500/15 text-blue-700 dark:text-blue-300 border-blue-500/30" },
+  in_progress: { label: "В работе", badgeClass: "bg-amber-500/15 text-amber-700 dark:text-amber-300 border-amber-500/30" },
+  scheduled: { label: "Записан на экскурсию", badgeClass: "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/30" },
+  archived: { label: "Архив", badgeClass: "bg-muted text-muted-foreground border-border" },
+};
+
+const CARD_COLOR_CLASSES: Record<string, string> = {
+  blue: "bg-blue-500/10 text-blue-600",
+  green: "bg-emerald-500/10 text-emerald-600",
+  yellow: "bg-amber-500/10 text-amber-600",
+  purple: "bg-purple-500/10 text-purple-600",
+  orange: "bg-orange-500/10 text-orange-600",
+  indigo: "bg-indigo-500/10 text-indigo-600",
+};
 
 export default function AdminDashboard() {
+  const { toast } = useToast();
+  const qc = useQueryClient();
+  const [requestFilter, setRequestFilter] = useState<"active" | "all" | "archived">("active");
   // Fetch some stats for the dashboard
     const { data: stats } = useQuery({
     queryKey: ["admin_stats"],
     queryFn: async () => {
-      const { count: postsCount } = await supabase.from("posts" as any).select("*", { count: 'exact', head: true });
-      const { count: teachersCount } = await supabase.from("teachers" as any).select("*", { count: 'exact', head: true });
-      const { count: honorCount } = await supabase.from("honor_board" as any).select("*", { count: 'exact', head: true });
-      const { count: requestsCount } = await supabase.from("contact_requests" as any).select("*", { count: 'exact', head: true });
+      const { count: postsCount } = await supabase.from("posts" as never).select("*", { count: 'exact', head: true });
+      const { count: teachersCount } = await supabase.from("teachers" as never).select("*", { count: 'exact', head: true });
+      const { count: honorCount } = await supabase.from("honor_board" as never).select("*", { count: 'exact', head: true });
+      const { count: requestsCount } = await supabase.from("contact_requests" as never).select("*", { count: 'exact', head: true });
       
       // School stats
       const { count: sysTeachersCount } = await supabase.from("profiles").select("*", { count: 'exact', head: true }).eq("role", "teacher");
@@ -62,17 +97,41 @@ export default function AdminDashboard() {
     },
   });
 
-  const { data: recentRequests = [], isLoading: loadingRequests } = useQuery({
+  const { data: recentRequests = [], isLoading: loadingRequests } = useQuery<ContactRequestRow[]>({
     queryKey: ["recent_contact_requests"],
     queryFn: async () => {
       const { data, error } = await supabase
-        .from("contact_requests" as any)
+        .from("contact_requests" as never)
         .select("*")
         .order("created_at", { ascending: false })
-        .limit(10);
+        .limit(50);
       if (error) return [];
-      return (data || []) as any[];
+      return (data || []) as ContactRequestRow[];
     },
+  });
+
+  const updateRequestStatusMutation = useMutation({
+    mutationFn: async ({ id, status }: { id: string; status: RequestStatus }) => {
+      const { error } = await supabase
+        .from("contact_requests" as never)
+        .update({ status } as never)
+        .eq("id", id);
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ["recent_contact_requests"] });
+      toast({ title: "Статус заявки обновлён" });
+    },
+    onError: (err: Error) => {
+      toast({ title: "Ошибка обновления", description: err.message, variant: "destructive" });
+    },
+  });
+
+  const filteredRequests = recentRequests.filter((r) => {
+    const st = (r.status || "new") as RequestStatus;
+    if (requestFilter === "active") return st !== "archived";
+    if (requestFilter === "archived") return st === "archived";
+    return true;
   });
 
   const cards = [
@@ -216,7 +275,7 @@ export default function AdminDashboard() {
             </div>
             <CardHeader className="pb-2">
               <div className="flex items-center justify-between mb-2">
-                <div className={`p-2 rounded-lg bg-${card.color}-500/10 text-${card.color}-600`}>
+                <div className={`p-2 rounded-lg ${CARD_COLOR_CLASSES[card.color] ?? "bg-primary/10 text-primary"}`}>
                   <card.icon className="w-5 h-5" />
                 </div>
                 {typeof card.count === 'number' || typeof card.count === 'string' ? (
@@ -250,7 +309,7 @@ export default function AdminDashboard() {
 
       {/* Contact Requests Widget */}
       <Card className="p-6">
-        <div className="flex items-center justify-between mb-4">
+        <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
           <h3 className="font-semibold flex items-center gap-2">
             <Inbox className="w-4 h-4 text-primary" />
             Заявки с сайта
@@ -260,42 +319,88 @@ export default function AdminDashboard() {
               </span>
             )}
           </h3>
+          <div className="flex items-center gap-1.5">
+            {(
+              [
+                { id: "active", label: "Активные" },
+                { id: "all", label: "Все" },
+                { id: "archived", label: "Архив" },
+              ] as const
+            ).map((tab) => (
+              <Button
+                key={tab.id}
+                type="button"
+                size="sm"
+                variant={requestFilter === tab.id ? "default" : "outline"}
+                onClick={() => setRequestFilter(tab.id)}
+                className="h-7 px-3 text-xs"
+              >
+                {tab.label}
+              </Button>
+            ))}
+          </div>
         </div>
         {loadingRequests ? (
           <div className="flex justify-center py-6">
             <Activity className="w-5 h-5 animate-spin text-muted-foreground" />
           </div>
-        ) : recentRequests.length === 0 ? (
-          <p className="text-muted-foreground text-sm py-4 text-center">Заявок пока нет</p>
+        ) : filteredRequests.length === 0 ? (
+          <p className="text-muted-foreground text-sm py-4 text-center">Заявок в этой категории нет</p>
         ) : (
-          <div className="divide-y max-h-80 overflow-y-auto">
-            {recentRequests.map((r: any) => (
-              <div key={r.id} className="py-3 flex flex-col gap-1">
-                <div className="flex flex-wrap items-center gap-3">
-                  <span className="font-semibold text-sm">{r.name}</span>
-                  <a href={`tel:${r.phone}`} className="text-xs text-primary flex items-center gap-1 hover:underline">
-                    <Phone className="w-3 h-3" />{r.phone}
-                  </a>
-                  {r.email && (
-                    <a href={`mailto:${r.email}`} className="text-xs text-primary flex items-center gap-1 hover:underline">
-                      <Mail className="w-3 h-3" />{r.email}
+          <div className="divide-y max-h-96 overflow-y-auto">
+            {filteredRequests.map((r) => {
+              const currentStatus = (r.status in REQUEST_STATUS_META ? r.status : "new") as RequestStatus;
+              const statusMeta = REQUEST_STATUS_META[currentStatus];
+              return (
+                <div key={r.id} className="py-3 flex flex-col gap-1.5">
+                  <div className="flex flex-wrap items-center gap-2.5">
+                    <span className="font-semibold text-sm">{r.name}</span>
+                    <Badge variant="outline" className={`text-[10px] font-semibold ${statusMeta.badgeClass}`}>
+                      {statusMeta.label}
+                    </Badge>
+                    <a href={`tel:${r.phone}`} className="text-xs text-primary flex items-center gap-1 hover:underline">
+                      <Phone className="w-3 h-3" />{r.phone}
                     </a>
+                    {r.email && (
+                      <a href={`mailto:${r.email}`} className="text-xs text-primary flex items-center gap-1 hover:underline">
+                        <Mail className="w-3 h-3" />{r.email}
+                      </a>
+                    )}
+                    <div className="ml-auto flex items-center gap-2">
+                      <select
+                        aria-label={`Статус заявки от ${r.name}`}
+                        value={currentStatus}
+                        disabled={updateRequestStatusMutation.isPending}
+                        onChange={(e) =>
+                          updateRequestStatusMutation.mutate({
+                            id: r.id,
+                            status: e.target.value as RequestStatus,
+                          })
+                        }
+                        className="h-7 rounded-md border border-border bg-background px-2 text-xs font-medium text-foreground focus:outline-none focus:ring-1 focus:ring-primary"
+                      >
+                        <option value="new">Новая</option>
+                        <option value="in_progress">В работе</option>
+                        <option value="scheduled">Записан на экскурсию</option>
+                        <option value="archived">Архив</option>
+                      </select>
+                      <span className="text-xs text-muted-foreground flex items-center gap-1">
+                        <Calendar className="w-3 h-3" />
+                        {new Date(r.created_at).toLocaleDateString('ru-RU')}
+                      </span>
+                    </div>
+                  </div>
+                  {r.child_age && (
+                    <p className="text-xs text-muted-foreground">Возраст ребёнка: {r.child_age}</p>
                   )}
-                  <span className="text-xs text-muted-foreground ml-auto flex items-center gap-1">
-                    <Calendar className="w-3 h-3" />
-                    {new Date(r.created_at).toLocaleDateString('ru-RU')}
-                  </span>
+                  {r.message && (
+                    <p className="text-xs text-muted-foreground line-clamp-2 flex items-start gap-1">
+                      <MessageSquare className="w-3 h-3 mt-0.5 shrink-0" />{r.message}
+                    </p>
+                  )}
                 </div>
-                {r.child_age && (
-                  <p className="text-xs text-muted-foreground">Возраст ребёнка: {r.child_age}</p>
-                )}
-                {r.message && (
-                  <p className="text-xs text-muted-foreground line-clamp-2 flex items-start gap-1">
-                    <MessageSquare className="w-3 h-3 mt-0.5 shrink-0" />{r.message}
-                  </p>
-                )}
-              </div>
-            ))}
+              );
+            })}
           </div>
         )}
       </Card>

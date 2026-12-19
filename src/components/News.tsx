@@ -9,7 +9,6 @@ import { supabase } from "@/integrations/supabase/client";
 import { format } from "date-fns";
 import { ru } from "date-fns/locale";
 import { Button } from "@/components/ui/button";
-import { extractFirstImageUrl } from "@/lib/news-images";
 
 interface PostPreview {
   id: string;
@@ -18,7 +17,6 @@ interface PostPreview {
   category: string;
   excerpt: string | null;
   image_url: string | null;
-  content: string;
   published_at: string;
 }
 
@@ -30,7 +28,7 @@ const News = () => {
     queryFn: async () => {
       const { data, error } = await supabase
         .from("posts")
-        .select("*")
+        .select("id, title, slug, category, excerpt, image_url, published_at")
         .order("published_at", { ascending: false })
         .limit(8);
 
@@ -46,10 +44,7 @@ const News = () => {
       title: p.title,
       date: format(new Date(p.published_at), "d MMMM yyyy", { locale: ru }),
       category: p.category,
-      image:
-        p.image_url ??
-        extractFirstImageUrl(p.content ?? "") ??
-        "/placeholder.svg",
+      image: p.image_url || "/placeholder.svg",
       href: `/news/${p.slug}`,
     }));
   }, [posts]);
